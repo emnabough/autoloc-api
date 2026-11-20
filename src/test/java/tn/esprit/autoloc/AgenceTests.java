@@ -43,12 +43,18 @@ class AgenceTests {
 
     @Test
     void basicAddAgence() {
-        addAgence(basicAgenceRepository);
+        Agence agence = addAgence(basicAgenceRepository);
+
+        Assertions.assertNotNull(agence.getIdAgence());
+        Assertions.assertEquals(2, agence.getVehicules().size());
     }
 
     @Test
     void fullAddAgence() {
-        addAgence(fullAgenceRepository);
+        Agence agence = addAgence(fullAgenceRepository);
+
+        Assertions.assertNotNull(agence.getIdAgence());
+        Assertions.assertEquals(2, agence.getVehicules().size());
     }
 
     @Test
@@ -120,7 +126,7 @@ class AgenceTests {
         Assertions.assertNotNull(page);
     }
 
-    private void addAgence(CrudRepository<Agence, Long> repository) {
+    private Agence addAgence(CrudRepository<Agence, Long> repository) {
         int stamp = (int) System.currentTimeMillis();
 
         Agence agence = new Agence();
@@ -149,7 +155,7 @@ class AgenceTests {
 
         agence.setVehicules(Set.of(v1, v2));
 
-        repository.save(agence);
+        return repository.save(agence);
     }
 
     private void loadAgence(CrudRepository<Agence, Long> repository, String repositoryType) {
