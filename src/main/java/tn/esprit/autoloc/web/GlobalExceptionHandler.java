@@ -3,6 +3,8 @@ package tn.esprit.autoloc.web;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,6 +12,8 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -30,6 +34,34 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    /**
+     * Erreurs de validation (@Valid) : renvoie au client le message de chaque champ invalide.
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(
+            MethodArgumentNotValidException ex,
+            HttpServletRequest request) {
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (FieldError fieldError : ex.getBindingResult().getFieldErrors()) {
+            errors.merge(fieldError.getField(), fieldError.getDefaultMessage(),
+                    (premier, suivant) -> premier + " ; " + suivant);
+        }
+        ex.getBindingResult().getGlobalErrors()
+                .forEach(globalError -> errors.put(globalError.getObjectName(), globalError.getDefaultMessage()));
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(ZONE),
+                HttpStatus.BAD_REQUEST.value(),
+                "Validation Failed",
+                "Les données envoyées sont invalides.",
+                request.getRequestURI(),
+                errors
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler({IllegalArgumentException.class, HttpMessageNotReadableException.class})

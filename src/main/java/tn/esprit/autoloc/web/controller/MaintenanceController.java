@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,12 +39,12 @@ public class MaintenanceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody MaintenanceRequest maintenance) {
+    public Maintenance create(@Valid @RequestBody MaintenanceRequest maintenance) {
         return maintenanceService.create(maintenance.toEntity());
     }
 
     @PutMapping("/{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody MaintenanceRequest maintenance) {
+    public Maintenance update(@PathVariable Long id, @Valid @RequestBody MaintenanceRequest maintenance) {
         return maintenanceService.update(id, maintenance.toEntity());
     }
 

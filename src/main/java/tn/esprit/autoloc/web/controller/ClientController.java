@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,12 +39,12 @@ public class ClientController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody ClientRequest client) {
+    public Client create(@Valid @RequestBody ClientRequest client) {
         return clientService.create(client.toEntity());
     }
 
     @PutMapping("/{id}")
-    public Client update(@PathVariable Long id, @RequestBody ClientRequest client) {
+    public Client update(@PathVariable Long id, @Valid @RequestBody ClientRequest client) {
         return clientService.update(id, client.toEntity());
     }
 
