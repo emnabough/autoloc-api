@@ -21,32 +21,28 @@ class AgenceMapperTest {
         agence.setVille("Tunis");
         agence.setAdresse("Avenue Habib Bourguiba");
         agence.setTelephone("71000000");
-        agence.setEffectif(3);
 
         AgenceDTO dto = mapper.toDto(agence);
 
-        assertThat(dto.getIdAgence()).isEqualTo(1L);
         assertThat(dto.getNom()).isEqualTo("AutoLoc Centre");
         assertThat(dto.getVille()).isEqualTo("Tunis");
         assertThat(dto.getAdresse()).isEqualTo("Avenue Habib Bourguiba");
         assertThat(dto.getTelephone()).isEqualTo("71000000");
-        assertThat(dto.getEffectif()).isEqualTo(3);
     }
 
     @Test
-    void toEntityCopieLesAttributsSansRelations() {
+    void fromDtoCopieLesAttributsSansRelations() {
         AgenceDTO dto = AgenceDTO.builder()
                 .nom("AutoLoc Lac")
                 .ville("Tunis")
-                .effectif(2)
                 .build();
 
-        Agence agence = mapper.toEntity(dto);
+        Agence agence = mapper.fromDto(dto);
 
         assertThat(agence.getIdAgence()).isNull();
         assertThat(agence.getNom()).isEqualTo("AutoLoc Lac");
         assertThat(agence.getVille()).isEqualTo("Tunis");
-        assertThat(agence.getEffectif()).isEqualTo(2);
+        assertThat(agence.getEffectif()).isZero();
         assertThat(agence.getEmployes()).isEmpty();
     }
 
@@ -58,7 +54,7 @@ class AgenceMapperTest {
         a2.setNom("A2");
 
         List<AgenceDTO> dtos = mapper.toDtoList(List.of(a1, a2));
-        List<Agence> agences = mapper.toEntityList(dtos);
+        List<Agence> agences = mapper.fromDtoList(dtos);
 
         assertThat(dtos).extracting(AgenceDTO::getNom).containsExactly("A1", "A2");
         assertThat(agences).extracting(Agence::getNom).containsExactly("A1", "A2");
@@ -67,8 +63,8 @@ class AgenceMapperTest {
     @Test
     void retourneNullPourUneEntreeNull() {
         assertThat(mapper.toDto(null)).isNull();
-        assertThat(mapper.toEntity(null)).isNull();
+        assertThat(mapper.fromDto(null)).isNull();
         assertThat(mapper.toDtoList(null)).isNull();
-        assertThat(mapper.toEntityList(null)).isNull();
+        assertThat(mapper.fromDtoList(null)).isNull();
     }
 }

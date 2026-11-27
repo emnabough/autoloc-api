@@ -18,14 +18,16 @@ public interface AgenceMapper {
     AgenceDTO toDto(Agence agence);
 
     /**
-     * Les relations ne font pas partie du DTO : elles sont ignorées
-     * et se gèrent via les endpoints d'affectation dédiés.
+     * L'identifiant est généré par la base, l'effectif est calculé par le service
+     * et les relations se gèrent via les endpoints d'affectation dédiés.
      */
+    @Mapping(target = "idAgence", ignore = true)
+    @Mapping(target = "effectif", ignore = true)
     @Mapping(target = "vehicules", ignore = true)
     @Mapping(target = "employes", ignore = true)
-    Agence toEntity(AgenceDTO agenceDTO);
+    Agence fromDto(AgenceDTO agenceDTO);
 
     List<AgenceDTO> toDtoList(List<Agence> agences);
 
-    List<Agence> toEntityList(List<AgenceDTO> agenceDTOs);
+    List<Agence> fromDtoList(List<AgenceDTO> agenceDTOs);
 }

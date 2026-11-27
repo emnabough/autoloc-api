@@ -55,7 +55,7 @@ public class AgenceController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AgenceDTO create(@RequestBody AgenceDTO agence) {
-        return agenceMapper.toDto(agenceService.create(agenceMapper.toEntity(agence)));
+        return agenceMapper.toDto(agenceService.create(agenceMapper.fromDto(agence)));
     }
 
     @Operation(summary = "Modifier une agence")
@@ -64,7 +64,7 @@ public class AgenceController {
     @ApiResponse(responseCode = "404", description = "Agence introuvable")
     @PutMapping("/{id}")
     public AgenceDTO update(@Parameter(description = "Identifiant") @PathVariable Long id, @RequestBody AgenceDTO agence) {
-        return agenceMapper.toDto(agenceService.update(id, agenceMapper.toEntity(agence)));
+        return agenceMapper.toDto(agenceService.update(id, agenceMapper.fromDto(agence)));
     }
 
     @Operation(summary = "Supprimer une agence")
