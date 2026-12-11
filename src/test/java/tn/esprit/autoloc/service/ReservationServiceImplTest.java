@@ -78,6 +78,6 @@ class ReservationServiceImplTest {
 
         assertThatThrownBy(() -> reservationService.findById(9L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Reservation introuvable avec l'identifiant 9");
+                .hasMessage("Reservation introuvable avec l'identifiant '9'");
     }
 }

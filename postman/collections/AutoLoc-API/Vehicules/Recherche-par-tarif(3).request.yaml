@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{asiApiUrl}}/vehicules/tarif/abc'
+method: GET
+order: 12000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 400", () => {
+          pm.response.to.have.status(400);
+      });
+
+      pm.test("Message valeur invalide", () => {
+          pm.expect(pm.response.json().message).to.include("invalide");
+      });

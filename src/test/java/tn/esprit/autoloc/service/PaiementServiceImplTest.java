@@ -47,7 +47,7 @@ class PaiementServiceImplTest {
 
         assertThatThrownBy(() -> paiementService.findById(3L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Paiement introuvable avec l'identifiant 3");
+                .hasMessage("Paiement introuvable avec l'identifiant '3'");
     }
 
     @Test

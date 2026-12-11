@@ -80,7 +80,7 @@ class ClientServiceImplTest {
 
         assertThatThrownBy(() -> clientService.findById(99L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Client introuvable avec l'identifiant 99");
+                .hasMessage("Client introuvable avec l'identifiant '99'");
     }
 
     @Test

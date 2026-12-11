@@ -7,9 +7,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
-import tn.esprit.autoloc.io.RapportConsole;
-import tn.esprit.autoloc.io.RapportFactory;
-import tn.esprit.autoloc.io.RapportTexte;
 
 import java.util.List;
 
@@ -18,8 +15,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Tests du décorateur : il délègue tout au service décoré, sauf simuler()
- * qui passe le rapport par le générateur CONSOLE.
+ * Tests du décorateur : il délègue tout au service décoré.
  */
 @ExtendWith(MockitoExtension.class)
 class AgenceConsoleDecoratorTest {
@@ -31,19 +27,16 @@ class AgenceConsoleDecoratorTest {
 
     @BeforeEach
     void setUp() {
-        RapportFactory rapportFactory = new RapportFactory(new RapportTexte(), new RapportConsole());
-        decorator = new AgenceConsoleDecorator(agenceService, rapportFactory);
+        decorator = new AgenceConsoleDecorator(agenceService);
     }
 
     @Test
-    void simulerAfficheLaPremiereLigneEtRetourneLeTotal() {
+    void simulerEstDelegueAuServiceDecore() {
         Agence agence = new Agence();
-        when(agenceService.simuler(agence, 2, VehiculeOffre.WEEKEND))
-                .thenReturn("Id :1, Nom : A, Tel : 7\nTotal : 200.0\n");
+        String rapport = "Id :1, Nom : A, Tel : 7\nTotal : 200.0\n";
+        when(agenceService.simuler(agence, 2, VehiculeOffre.WEEKEND)).thenReturn(rapport);
 
-        String resultat = decorator.simuler(agence, 2, VehiculeOffre.WEEKEND);
-
-        assertThat(resultat).isEqualTo("Total : 200.0");
+        assertThat(decorator.simuler(agence, 2, VehiculeOffre.WEEKEND)).isEqualTo(rapport);
     }
 
     @Test

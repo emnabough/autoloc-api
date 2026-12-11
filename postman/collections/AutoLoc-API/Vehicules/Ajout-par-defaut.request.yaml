@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{asiApiUrl}}/vehicules/defaut'
+method: POST
+order: 21000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 201", () => {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Date en cours dans l'immatriculation", () => {
+          const immatriculation = pm.response.json().immatriculation;
+          pm.expect(immatriculation).to.match(/^TU-\d{17}$/);
+          pm.collectionVariables.set("immatriculationDefaut", immatriculation);
+      });

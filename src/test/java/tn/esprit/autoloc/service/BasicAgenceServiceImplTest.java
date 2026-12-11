@@ -72,7 +72,7 @@ class BasicAgenceServiceImplTest {
 
         assertThatThrownBy(() -> agenceService.findById(5L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Agence introuvable avec l'identifiant 5");
+                .hasMessage("Agence introuvable avec l'identifiant '5'");
     }
 
     @Test

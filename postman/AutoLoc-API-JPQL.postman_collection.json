@@ -1,0 +1,315 @@
+{
+  "info": {
+    "name": "AutoLoc-API-JPQL",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Vehicules",
+      "item": [
+        {
+          "name": "Ajout-par-defaut",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/defaut",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "defaut"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Date en cours dans l'immatriculation\", () => {",
+                  "    const immatriculation = pm.response.json().immatriculation;",
+                  "    pm.expect(immatriculation).to.match(/^TU-\\d{17}$/);",
+                  "    pm.collectionVariables.set(\"immatriculationDefaut\", immatriculation);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-immatriculation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/immatriculation/{{immatriculationDefaut}}",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "immatriculation",
+                "{{immatriculationDefaut}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Véhicule trouvé par immatriculation\", () => {",
+                  "    pm.expect(pm.response.json().immatriculation).to.eql(pm.collectionVariables.get(\"immatriculationDefaut\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-immatriculation(2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/immatriculation/INCONNUE",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "immatriculation",
+                "INCONNUE"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Message véhicule introuvable\", () => {",
+                  "    pm.expect(pm.response.json().message).to.include(\"introuvable\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-effectif-agence",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/effectif/1",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "effectif",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Réponse sous forme de liste\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Liste-marques",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/marques",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "marques"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Marques sans doublon\", () => {",
+                  "    const marques = pm.response.json();",
+                  "    pm.expect(new Set(marques).size).to.eql(marques.length);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tarif-superieur-moyenne",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/tarif-superieur-moyenne",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "tarif-superieur-moyenne"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Tri du plus grand au plus petit\", () => {",
+                  "    const tarifs = pm.response.json().map(v => v.tarifJournalier);",
+                  "    for (let i = 1; i < tarifs.length; i++) {",
+                  "        pm.expect(tarifs[i - 1]).to.be.at.least(tarifs[i]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agences",
+      "item": [
+        {
+          "name": "Nombre-vehicules",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/nb-vehicules",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "nb-vehicules"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Chaque agence a son nombre de véhicules\", () => {",
+                  "    pm.response.json().forEach(a => pm.expect(a.nbVehicules).to.be.at.least(0));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Contrats",
+      "item": [
+        {
+          "name": "Annee-en-cours",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/contrats/annee-en-cours",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "contrats",
+                "annee-en-cours"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Contrats signés dans l'année en cours\", () => {",
+                  "    const annee = String(new Date().getFullYear());",
+                  "    pm.response.json().forEach(c => pm.expect(c.dateSignature.substring(0, 4)).to.eql(annee));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "asiApiUrl",
+      "value": "http://localhost:8082/api"
+    },
+    {
+      "key": "immatriculationDefaut",
+      "value": ""
+    }
+  ]
+}

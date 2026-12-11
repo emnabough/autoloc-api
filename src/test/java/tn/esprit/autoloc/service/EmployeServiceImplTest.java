@@ -78,6 +78,6 @@ class EmployeServiceImplTest {
 
         assertThatThrownBy(() -> employeService.findById(4L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Employe introuvable avec l'identifiant 4");
+                .hasMessage("Employe introuvable avec l'identifiant '4'");
     }
 }

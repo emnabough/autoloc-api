@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{asiApiUrl}}/vehicules/tarif-superieur-moyenne'
+method: GET
+order: 26000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Tri du plus grand au plus petit", () => {
+          const tarifs = pm.response.json().map(v => v.tarifJournalier);
+          for (let i = 1; i < tarifs.length; i++) {
+              pm.expect(tarifs[i - 1]).to.be.at.least(tarifs[i]);
+          }
+      });

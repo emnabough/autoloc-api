@@ -11,6 +11,7 @@ import tn.esprit.autoloc.repository.IContratRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -77,6 +78,14 @@ class ContratServiceImplTest {
 
         assertThatThrownBy(() -> contratService.findById(7L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Contrat introuvable avec l'identifiant 7");
+                .hasMessage("Contrat introuvable avec l'identifiant '7'");
+    }
+
+    @Test
+    void findSignesAnneeEnCoursRetourneLesContrats() {
+        Contrat contrat = contrat(1L);
+        when(contratRepository.chercherSignesAnneeEnCours()).thenReturn(List.of(contrat));
+
+        assertThat(contratService.findSignesAnneeEnCours()).containsExactly(contrat);
     }
 }

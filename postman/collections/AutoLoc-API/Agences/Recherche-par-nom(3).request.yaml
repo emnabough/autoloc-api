@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{asiApiUrl}}/agences/findByNom'
+method: POST
+order: 12000
+headers:
+  - key: Content-Type
+    value: application/x-www-form-urlencoded
+body:
+  type: urlencoded
+  content:
+    - key: nom
+      value: Agence ariana
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 300", () => {
+          pm.response.to.have.status(300);
+      });
+
+      pm.test("Message résultat non unique", () => {
+          pm.expect(pm.response.json().message).to.include("plusieurs fois");
+      });

@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{asiApiUrl}}/agences/findByNom'
+method: POST
+order: 10000
+headers:
+  - key: Content-Type
+    value: application/x-www-form-urlencoded
+body:
+  type: urlencoded
+  content:
+    - key: nom
+      value: AutoLoc Lac
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Agence trouvée par nom exact", () => {
+          pm.expect(pm.response.json().nom).to.eql("AutoLoc Lac");
+      });

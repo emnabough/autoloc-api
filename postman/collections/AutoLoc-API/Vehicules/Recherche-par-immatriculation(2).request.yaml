@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{asiApiUrl}}/vehicules/immatriculation/INCONNUE'
+method: GET
+order: 23000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 404", () => {
+          pm.response.to.have.status(404);
+      });
+
+      pm.test("Message véhicule introuvable", () => {
+          pm.expect(pm.response.json().message).to.include("introuvable");
+      });

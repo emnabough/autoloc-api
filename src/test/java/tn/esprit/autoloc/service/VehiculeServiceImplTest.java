@@ -10,7 +10,9 @@ import tn.esprit.autoloc.calcul.OffreStandard;
 import tn.esprit.autoloc.calcul.OffreWeekend;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -18,12 +20,17 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -143,7 +150,7 @@ class VehiculeServiceImplTest {
 
         assertThatThrownBy(() -> vehiculeService.affecterAgence(1L, 2L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Agence introuvable avec l'identifiant 2");
+                .hasMessage("Agence introuvable avec l'identifiant '2'");
     }
 
     @Test
@@ -177,6 +184,74 @@ class VehiculeServiceImplTest {
 
         assertThatThrownBy(() -> vehiculeService.affecterEquipement(1L, 5L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Equipement introuvable avec l'identifiant 5");
+                .hasMessage("Equipement introuvable avec l'identifiant '5'");
+    }
+
+    @Test
+    void findByTarifMinRetourneLesVehiculesTriesParTarifDecroissant() {
+        Vehicule cher = vehicule(1L, "250");
+        Vehicule moyen = vehicule(2L, "120");
+        Vehicule limite = vehicule(3L, "100");
+        BigDecimal tarifMin = new BigDecimal("100");
+        when(vehiculeRepository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMin))
+                .thenReturn(List.of(cher, moyen, limite));
+
+        assertThat(vehiculeService.findByTarifMin(tarifMin)).containsExactly(cher, moyen, limite);
+    }
+
+    @Test
+    void findByImmatriculationRetourneLeVehiculeTrouve() {
+        Vehicule vehicule = vehicule(1L, "80");
+        when(vehiculeRepository.chercherParImmatriculation("123 TU 4567")).thenReturn(Optional.of(vehicule));
+
+        assertThat(vehiculeService.findByImmatriculation("123 TU 4567")).isSameAs(vehicule);
+    }
+
+    @Test
+    void findByImmatriculationLeveResourceNotFoundSiIntrouvable() {
+        when(vehiculeRepository.chercherParImmatriculation("000 TU 0000")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> vehiculeService.findByImmatriculation("000 TU 0000"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Vehicule introuvable avec immatriculation '000 TU 0000'");
+    }
+
+    @Test
+    void findByEffectifAgenceMinRetourneLesVehicules() {
+        Vehicule vehicule = vehicule(1L, "80");
+        when(vehiculeRepository.chercherParEffectifAgenceMin(2)).thenReturn(List.of(vehicule));
+
+        assertThat(vehiculeService.findByEffectifAgenceMin(2)).containsExactly(vehicule);
+    }
+
+    @Test
+    void findMarquesRetourneLaListeDesMarques() {
+        when(vehiculeRepository.listerMarques()).thenReturn(List.of("Hyundai", "Kia"));
+
+        assertThat(vehiculeService.findMarques()).containsExactly("Hyundai", "Kia");
+    }
+
+    @Test
+    void findByTarifSuperieurMoyenneRetourneLesVehiculesDansLOrdre() {
+        Vehicule cher = vehicule(1L, "250");
+        Vehicule moyen = vehicule(2L, "120");
+        when(vehiculeRepository.chercherTarifSuperieurMoyenne()).thenReturn(List.of(cher, moyen));
+
+        assertThat(vehiculeService.findByTarifSuperieurMoyenne()).containsExactly(cher, moyen);
+    }
+
+    @Test
+    void createParDefautUtiliseLaDateEnCoursDansLImmatriculation() {
+        when(vehiculeRepository.save(any(Vehicule.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        String aujourdhui = LocalDate.now(ZoneId.of("Africa/Tunis")).format(DateTimeFormatter.BASIC_ISO_DATE);
+
+        Vehicule resultat = vehiculeService.createParDefaut();
+
+        assertThat(resultat.getImmatriculation()).startsWith("TU-" + aujourdhui).hasSizeLessThanOrEqualTo(20);
+        assertThat(resultat.getMarque()).isNotBlank();
+        assertThat(resultat.getModele()).isNotBlank();
+        assertThat(resultat.getCategorie()).isEqualTo(CategorieVehicule.CITADINE);
+        assertThat(resultat.getTarifJournalier()).isPositive();
+        assertThat(resultat.getStatut()).isEqualTo(StatutVehicule.DISPONIBLE);
     }
 }

@@ -7,19 +7,31 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
+
+import java.util.List;
 
 @Service
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService {
 
+    private final IAgenceRepository agenceRepository;
     private final IVehiculeService vehiculeService;
     private final IEmployeService employeService;
 
     public AgenceServiceImpl(IAgenceRepository agenceRepository, IVehiculeService vehiculeService,
                              IEmployeService employeService) {
         super(agenceRepository);
+        this.agenceRepository = agenceRepository;
         this.vehiculeService = vehiculeService;
         this.employeService = employeService;
+    }
+    private IAgenceRepository getRepository(){
+        return (IAgenceRepository)repository;
     }
 
     @Override
@@ -79,6 +91,28 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     }
 
     @Override
+    public Agence findByNom(String nom) {
+        var list = getRepository().findByNom(nom);
+        if (list.isEmpty()) {
+            throw new ResourceNotFoundException(getEntityName(), "Nom", nom);
+        }
+        if (list.size() > 1) {
+            throw new MultipleChoicesException(getEntityName(), "Nom", nom);
+        }
+        return list.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String partieAdresse) {
+        return agenceRepository.findByAdresseContaining(partieAdresse);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceRepository.compterVehiculesParAgence();
+    }
+
+    @ReportBehavior(type = ReportType.HYBRID)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
         StringBuilder stringBuilder = new StringBuilder();
 

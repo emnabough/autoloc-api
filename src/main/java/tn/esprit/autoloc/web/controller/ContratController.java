@@ -37,6 +37,11 @@ public class ContratController {
         return contratService.findById(id);
     }
 
+    @GetMapping("/annee-en-cours")
+    public List<Contrat> findSignesAnneeEnCours() {
+        return contratService.findSignesAnneeEnCours();
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Contrat create(@Valid @RequestBody ContratRequest contrat) {

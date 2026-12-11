@@ -76,6 +76,6 @@ class MaintenanceServiceImplTest {
 
         assertThatThrownBy(() -> maintenanceService.findById(6L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Maintenance introuvable avec l'identifiant 6");
+                .hasMessage("Maintenance introuvable avec l'identifiant '6'");
     }
 }

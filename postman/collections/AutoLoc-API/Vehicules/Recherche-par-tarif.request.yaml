@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{asiApiUrl}}/vehicules/tarif/50'
+method: GET
+order: 10000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      const tarifs = pm.response.json().map(v => v.tarifJournalier);
+
+      pm.test("Tous les tarifs >= 50", () => {
+          tarifs.forEach(t => pm.expect(t).to.be.at.least(50));
+      });
+
+      pm.test("Tri du plus grand au plus petit", () => {
+          for (let i = 1; i < tarifs.length; i++) {
+              pm.expect(tarifs[i - 1]).to.be.at.least(tarifs[i]);
+          }
+      });

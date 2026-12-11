@@ -3,6 +3,7 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 
 import java.util.List;
 
@@ -49,6 +50,21 @@ public abstract class AgenceServiceDecorator implements IAgenceService {
     @Override
     public Agence updateAvecEmployes(Long id, Agence agence) {
         return agenceService.updateAvecEmployes(id, agence);
+    }
+
+    @Override
+    public Agence findByNom(String nom) {
+        return agenceService.findByNom(nom);
+    }
+
+    @Override
+    public List<Agence> findByAdresse(String partieAdresse) {
+        return agenceService.findByAdresse(partieAdresse);
+    }
+
+    @Override
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceService.compterVehiculesParAgence();
     }
 
     @Override

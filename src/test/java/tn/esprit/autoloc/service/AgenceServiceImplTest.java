@@ -9,7 +9,10 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultipleChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 
 import java.util.HashSet;
 import java.util.List;
@@ -143,6 +146,49 @@ class AgenceServiceImplTest {
     }
 
     @Test
+    void findByNomRetourneLAgenceTrouvee() {
+        Agence existante = agence(1L, "71585874");
+        when(agenceRepository.findByNom("Agence Ariana")).thenReturn(List.of(existante));
+
+        assertThat(agenceService.findByNom("Agence Ariana")).isSameAs(existante);
+    }
+
+    @Test
+    void findByNomLeveResourceNotFoundSiIntrouvable() {
+        when(agenceRepository.findByNom("Inconnue")).thenReturn(List.of());
+
+        assertThatThrownBy(() -> agenceService.findByNom("Inconnue"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Agence introuvable avec Nom 'Inconnue'");
+    }
+
+    @Test
+    void findByNomLeveMultipleChoicesSiResultatNonUnique() {
+        when(agenceRepository.findByNom("Agence Ariana"))
+                .thenReturn(List.of(agence(1L, "71585874"), agence(2L, "71111111")));
+
+        assertThatThrownBy(() -> agenceService.findByNom("Agence Ariana"))
+                .isInstanceOf(MultipleChoicesException.class)
+                .hasMessage("Agence trouvé plusieurs fois avec Nom 'Agence Ariana'");
+    }
+
+    @Test
+    void findByAdresseRetourneLesAgencesDontLAdresseContientLaPartie() {
+        Agence a1 = agence(1L, "71585874");
+        Agence a2 = agence(2L, "71111111");
+        when(agenceRepository.findByAdresseContaining("Rue")).thenReturn(List.of(a1, a2));
+
+        assertThat(agenceService.findByAdresse("Rue")).containsExactly(a1, a2);
+    }
+
+    @Test
+    void findByAdresseRetourneListeVideSiAucuneAgence() {
+        when(agenceRepository.findByAdresseContaining("Inconnue")).thenReturn(List.of());
+
+        assertThat(agenceService.findByAdresse("Inconnue")).isEmpty();
+    }
+
+    @Test
     void simulerAdditionneLesTarifsDesVehicules() {
         Agence agence = agence(1L, "71585874");
         Vehicule v1 = new Vehicule();
@@ -155,5 +201,14 @@ class AgenceServiceImplTest {
 
         assertThat(rapport)
                 .isEqualTo("Id :1, Nom : Agence Ariana, Tel : 71585874\nTotal : 450.0\n");
+    }
+
+    @Test
+    void compterVehiculesParAgenceRetourneChaqueAgenceAvecSonNombre() {
+        AgenceNbVehicules lac = new AgenceNbVehicules(1L, "AutoLoc Lac", 2L);
+        AgenceNbVehicules sousse = new AgenceNbVehicules(2L, "AutoLoc Sousse", 0L);
+        when(agenceRepository.compterVehiculesParAgence()).thenReturn(List.of(lac, sousse));
+
+        assertThat(agenceService.compterVehiculesParAgence()).containsExactly(lac, sousse);
     }
 }

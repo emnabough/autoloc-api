@@ -17,6 +17,7 @@ import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.web.dto.VehiculeRequest;
 import tn.esprit.autoloc.service.IVehiculeService;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -35,6 +36,40 @@ public class VehiculeController {
     @GetMapping("/{id}")
     public Vehicule findById(@PathVariable Long id) {
         return vehiculeService.findById(id);
+    }
+
+    /**
+     * Véhicules dont le tarif journalier est >= tarifMin, du plus cher au moins cher.
+     */
+    @GetMapping("/tarif/{tarifMin}")
+    public List<Vehicule> findByTarifMin(@PathVariable BigDecimal tarifMin) {
+        return vehiculeService.findByTarifMin(tarifMin);
+    }
+
+    @GetMapping("/immatriculation/{immatriculation}")
+    public Vehicule findByImmatriculation(@PathVariable String immatriculation) {
+        return vehiculeService.findByImmatriculation(immatriculation);
+    }
+
+    @GetMapping("/effectif/{effectifMin}")
+    public List<Vehicule> findByEffectifAgenceMin(@PathVariable int effectifMin) {
+        return vehiculeService.findByEffectifAgenceMin(effectifMin);
+    }
+
+    @GetMapping("/marques")
+    public List<String> findMarques() {
+        return vehiculeService.findMarques();
+    }
+
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<Vehicule> findByTarifSuperieurMoyenne() {
+        return vehiculeService.findByTarifSuperieurMoyenne();
+    }
+
+    @PostMapping("/defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public Vehicule createParDefaut() {
+        return vehiculeService.createParDefaut();
     }
 
     @PostMapping

@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "AutoLoc-API-Recherches",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Agences",
+      "item": [
+        {
+          "name": "Recherche-par-nom",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByNom?nom=AutoLoc Lac",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByNom"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "AutoLoc Lac"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Agence trouvée par nom exact\", () => {",
+                  "    pm.expect(pm.response.json().nom).to.eql(\"AutoLoc Lac\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-nom(2)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByNom?nom=AutoLoc",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByNom"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "AutoLoc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Message agence introuvable\", () => {",
+                  "    pm.expect(pm.response.json().message).to.include(\"introuvable\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-nom(3)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/findByNom?nom=Agence ariana",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "findByNom"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "Agence ariana"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 300\", () => {",
+                  "    pm.response.to.have.status(300);",
+                  "});",
+                  "",
+                  "pm.test(\"Message résultat non unique\", () => {",
+                  "    pm.expect(pm.response.json().message).to.include(\"plusieurs fois\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-adresse",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/adresse/Lac",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "adresse",
+                "Lac"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Toutes les adresses contiennent 'Lac'\", () => {",
+                  "    const agences = pm.response.json();",
+                  "    pm.expect(agences).to.be.an(\"array\").that.is.not.empty;",
+                  "    agences.forEach(a => pm.expect(a.adresse).to.include(\"Lac\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-adresse(2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/agences/adresse/AdresseInexistante",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "agences",
+                "adresse",
+                "AdresseInexistante"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Liste vide\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vehicules",
+      "item": [
+        {
+          "name": "Recherche-par-tarif",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/tarif/50",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "tarif",
+                "50"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const tarifs = pm.response.json().map(v => v.tarifJournalier);",
+                  "",
+                  "pm.test(\"Tous les tarifs >= 50\", () => {",
+                  "    tarifs.forEach(t => pm.expect(t).to.be.at.least(50));",
+                  "});",
+                  "",
+                  "pm.test(\"Tri du plus grand au plus petit\", () => {",
+                  "    for (let i = 1; i < tarifs.length; i++) {",
+                  "        pm.expect(tarifs[i - 1]).to.be.at.least(tarifs[i]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-tarif(2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/tarif/1000",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "tarif",
+                "1000"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Aucun véhicule (liste vide)\", () => {",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recherche-par-tarif(3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{asiApiUrl}}/vehicules/tarif/abc",
+              "host": [
+                "{{asiApiUrl}}"
+              ],
+              "path": [
+                "vehicules",
+                "tarif",
+                "abc"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Message valeur invalide\", () => {",
+                  "    pm.expect(pm.response.json().message).to.include(\"invalide\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "asiApiUrl",
+      "value": "http://localhost:8082/api"
+    }
+  ]
+}

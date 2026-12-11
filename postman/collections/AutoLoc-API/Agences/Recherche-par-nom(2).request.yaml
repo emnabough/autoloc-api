@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{asiApiUrl}}/agences/findByNom'
+method: POST
+order: 11000
+headers:
+  - key: Content-Type
+    value: application/x-www-form-urlencoded
+body:
+  type: urlencoded
+  content:
+    - key: nom
+      value: AutoLoc
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 404", () => {
+          pm.response.to.have.status(404);
+      });
+
+      pm.test("Message agence introuvable", () => {
+          pm.expect(pm.response.json().message).to.include("introuvable");
+      });

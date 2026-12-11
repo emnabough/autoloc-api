@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{asiApiUrl}}/agences/nb-vehicules'
+method: GET
+order: 27000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Statut 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Chaque agence a son nombre de véhicules", () => {
+          pm.response.json().forEach(a => pm.expect(a.nbVehicules).to.be.at.least(0));
+      });

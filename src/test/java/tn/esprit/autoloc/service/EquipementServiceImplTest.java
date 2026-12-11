@@ -68,6 +68,6 @@ class EquipementServiceImplTest {
 
         assertThatThrownBy(() -> equipementService.findById(8L))
                 .isInstanceOf(ResourceNotFoundException.class)
-                .hasMessage("Equipement introuvable avec l'identifiant 8");
+                .hasMessage("Equipement introuvable avec l'identifiant '8'");
     }
 }

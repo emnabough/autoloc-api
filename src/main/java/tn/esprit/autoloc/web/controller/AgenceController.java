@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 import tn.esprit.autoloc.web.dto.AgenceDTO;
 import tn.esprit.autoloc.web.dto.AgenceRequest;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
@@ -48,6 +48,20 @@ public class AgenceController {
     @GetMapping("/{id}")
     public Agence findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return agenceService.findById(id);
+    }
+
+    @Operation(summary = "Rechercher les agences dont l'adresse contient une partie donnée")
+    @ApiResponse(responseCode = "200", description = "Liste des agences (vide si aucune)")
+    @GetMapping("/adresse/{partieAdresse}")
+    public List<AgenceDTO> findByAdresse(@Parameter(description = "Partie de l'adresse") @PathVariable String partieAdresse) {
+        return agenceMapper.toDtoList(agenceService.findByAdresse(partieAdresse));
+    }
+
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules")
+    @ApiResponse(responseCode = "200", description = "Liste des agences avec le nombre de véhicules")
+    @GetMapping("/nb-vehicules")
+    public List<AgenceNbVehicules> compterVehiculesParAgence() {
+        return agenceService.compterVehiculesParAgence();
     }
 
     @Operation(summary = "Ajouter une agence")
@@ -82,10 +96,8 @@ public class AgenceController {
         return agenceService.updateAvecEmployes(id, agence.toEntity());
     }
 
-    @GetMapping("/{id}/simuler")
-    public String simuler(@PathVariable Long id,
-                          @RequestParam int jours,
-                          @RequestParam VehiculeOffre offre) {
-        return agenceService.simuler(agenceService.findById(id), jours, offre);
+    @PostMapping("/findByNom")
+    public AgenceDTO findByNom(@RequestParam String nom){
+        return agenceMapper.toDto(agenceService.findByNom(nom));
     }
 }
