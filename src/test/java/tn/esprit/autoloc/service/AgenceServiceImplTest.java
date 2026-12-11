@@ -11,13 +11,18 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.io.AgenceLoggerReporter;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.dto.AgenceNbVehicules;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -199,14 +204,60 @@ class AgenceServiceImplTest {
 
         String rapport = agenceService.simuler(agence, 3, VehiculeOffre.STANDARD);
 
-        assertThat(rapport)
-                .isEqualTo("Id :1, Nom : Agence Ariana, Tel : 71585874\nTotal : 450.0\n");
+        // rapport HYBRID : l'en-tête part dans les logs, seul le total est retourné
+        assertThat(rapport).isEqualTo("Total : 450.0");
+    }
+
+    private List<String> logsDeCheckEffectif(AgenceNbVehicules... agences) {
+        when(agenceRepository.compterVehiculesParAgence()).thenReturn(List.of(agences));
+        List<String> messages = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord logRecord) {
+                messages.add(logRecord.getMessage());
+            }
+
+            @Override
+            public void flush() {
+                // rien à vider : les messages sont gardés en mémoire
+            }
+
+            @Override
+            public void close() {
+                // aucune ressource à fermer
+            }
+        };
+        Logger logger = Logger.getLogger(AgenceLoggerReporter.class.getName());
+        logger.addHandler(handler);
+        try {
+            agenceService.checkEffectif();
+        } finally {
+            logger.removeHandler(handler);
+        }
+        return messages;
+    }
+
+    @Test
+    void checkEffectifSignaleUniquementLesAgencesIncoherentes() {
+        List<String> messages = logsDeCheckEffectif(
+                new AgenceNbVehicules(1L, "AutoLoc Lac", 2L, 3, 3L),
+                new AgenceNbVehicules(2L, "AutoLoc Sousse", 0L, 5, 1L));
+
+        assertThat(messages).containsExactly(
+                "Contrôle de l'effectif des agences",
+                "Incohérence - Id : 2, Nom : AutoLoc Sousse, Effectif : 5, Nombre d'employés : 1");
+    }
+
+    @Test
+    void checkEffectifNAfficheQueLEnTeteSiToutEstCoherent() {
+        assertThat(logsDeCheckEffectif(new AgenceNbVehicules(1L, "AutoLoc Lac", 2L, 3, 3L)))
+                .containsExactly("Contrôle de l'effectif des agences");
     }
 
     @Test
     void compterVehiculesParAgenceRetourneChaqueAgenceAvecSonNombre() {
-        AgenceNbVehicules lac = new AgenceNbVehicules(1L, "AutoLoc Lac", 2L);
-        AgenceNbVehicules sousse = new AgenceNbVehicules(2L, "AutoLoc Sousse", 0L);
+        AgenceNbVehicules lac = new AgenceNbVehicules(1L, "AutoLoc Lac", 2L, 3, 3L);
+        AgenceNbVehicules sousse = new AgenceNbVehicules(2L, "AutoLoc Sousse", 0L, 0, 0L);
         when(agenceRepository.compterVehiculesParAgence()).thenReturn(List.of(lac, sousse));
 
         assertThat(agenceService.compterVehiculesParAgence()).containsExactly(lac, sousse);

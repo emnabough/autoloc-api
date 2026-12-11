@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
@@ -9,6 +10,8 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
 import tn.esprit.autoloc.io.ReportBehavior;
 import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -112,13 +115,31 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         return agenceRepository.compterVehiculesParAgence();
     }
 
+    /**
+     * Exécuté toutes les 15 secondes : signale les agences dont l'effectif enregistré
+     * ne correspond pas au nombre réel d'employés.
+     */
+    @Override
+    @Scheduled(fixedRate = 15000)
+    @ReportBehavior(type = ReportType.LOGGER)
+    public void checkEffectif() {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+        reporter.putHeader("Contrôle de l'effectif des agences");
+
+        for (AgenceNbVehicules agence : agenceRepository.compterVehiculesParAgence()) {
+            if (agence.effectif() != agence.nbEmployes()) {
+                reporter.putEffectif("Incohérence - Id : " + agence.idAgence() + ", Nom : " + agence.nom()
+                        + ", Effectif : " + agence.effectif() + ", Nombre d'employés : " + agence.nbEmployes());
+            }
+        }
+    }
+
     @ReportBehavior(type = ReportType.HYBRID)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
-        StringBuilder stringBuilder = new StringBuilder();
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
 
-        stringBuilder.append("Id :").append(agence.getIdAgence())
-                .append(", Nom : ").append(agence.getNom())
-                .append(", Tel : ").append(agence.getTelephone()).append("\n");
+        reporter.putHeader("Id :" + agence.getIdAgence() + ", Nom : " + agence.getNom()
+                + ", Tel : " + agence.getTelephone());
 
         double total = 0;
 
@@ -126,7 +147,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
             total += vehiculeService.calculTarif(vehicule, nbJours, offre);
         }
 
-        stringBuilder.append("Total : ").append(total).append("\n");
-        return stringBuilder.toString();
+        reporter.putTarif("Total : " + total);
+        return reporter.getString();
     }
 }

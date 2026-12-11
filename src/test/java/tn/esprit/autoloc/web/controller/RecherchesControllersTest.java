@@ -124,14 +124,15 @@ class RecherchesControllersTest extends ControllerTestBase {
     void recherchesDAgences() throws Exception {
         when(agenceService.findByAdresse("Lac")).thenReturn(List.of(agence()));
         when(agenceService.findByNom("AutoLoc Lac")).thenReturn(agence());
-        when(agenceService.compterVehiculesParAgence()).thenReturn(List.of(new AgenceNbVehicules(4L, "AutoLoc Lac", 2L)));
+        when(agenceService.compterVehiculesParAgence()).thenReturn(List.of(new AgenceNbVehicules(4L, "AutoLoc Lac", 2L, 3, 3L)));
 
         mockMvc.perform(get("/agences/adresse/Lac"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
         mockMvc.perform(post("/agences/findByNom").param("nom", "AutoLoc Lac"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.nom").value("AutoLoc Lac"));
         mockMvc.perform(get("/agences/nb-vehicules"))
-                .andExpect(status().isOk()).andExpect(jsonPath("$[0].nbVehicules").value(2));
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].nbVehicules").value(2))
+                .andExpect(jsonPath("$[0].effectif").value(3)).andExpect(jsonPath("$[0].nbEmployes").value(3));
     }
 
     @Test
