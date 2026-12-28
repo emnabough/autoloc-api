@@ -116,21 +116,23 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     }
 
     /**
-     * Exécuté toutes les 15 secondes : signale les agences dont l'effectif enregistré
-     * ne correspond pas au nombre réel d'employés.
+     * Exécuté toutes les 15 secondes : affiche l'effectif de chaque agence et signale
+     * celles dont l'effectif enregistré est différent du nombre réel d'employés.
      */
     @Override
-    @Scheduled(fixedRate = 15000)
     @ReportBehavior(type = ReportType.LOGGER)
+    @Scheduled(fixedRate = 15000)
     public void checkEffectif() {
         IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
-        reporter.putHeader("Contrôle de l'effectif des agences");
+        reporter.putHeader("la vérification de l'effectif est en cours...");
 
         for (AgenceNbVehicules agence : agenceRepository.compterVehiculesParAgence()) {
+            String ligne = "Id : " + agence.idAgence() + ", Nom : " + agence.nom()
+                    + ", Effectif : " + agence.effectif() + ", Nombre d'employés : " + agence.nbEmployes();
             if (agence.effectif() != agence.nbEmployes()) {
-                reporter.putEffectif("Incohérence - Id : " + agence.idAgence() + ", Nom : " + agence.nom()
-                        + ", Effectif : " + agence.effectif() + ", Nombre d'employés : " + agence.nbEmployes());
+                ligne += " => INCOHÉRENCE";
             }
+            reporter.putEffectif(ligne);
         }
     }
 

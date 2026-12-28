@@ -238,20 +238,20 @@ class AgenceServiceImplTest {
     }
 
     @Test
-    void checkEffectifSignaleUniquementLesAgencesIncoherentes() {
+    void checkEffectifAfficheChaqueAgenceEtSignaleLesIncoherences() {
         List<String> messages = logsDeCheckEffectif(
                 new AgenceNbVehicules(1L, "AutoLoc Lac", 2L, 3, 3L),
                 new AgenceNbVehicules(2L, "AutoLoc Sousse", 0L, 5, 1L));
 
         assertThat(messages).containsExactly(
-                "Contrôle de l'effectif des agences",
-                "Incohérence - Id : 2, Nom : AutoLoc Sousse, Effectif : 5, Nombre d'employés : 1");
+                "la vérification de l'effectif est en cours...",
+                "Id : 1, Nom : AutoLoc Lac, Effectif : 3, Nombre d'employés : 3",
+                "Id : 2, Nom : AutoLoc Sousse, Effectif : 5, Nombre d'employés : 1 => INCOHÉRENCE");
     }
 
     @Test
-    void checkEffectifNAfficheQueLEnTeteSiToutEstCoherent() {
-        assertThat(logsDeCheckEffectif(new AgenceNbVehicules(1L, "AutoLoc Lac", 2L, 3, 3L)))
-                .containsExactly("Contrôle de l'effectif des agences");
+    void checkEffectifNAfficheQueLEnTeteSansAgence() {
+        assertThat(logsDeCheckEffectif()).containsExactly("la vérification de l'effectif est en cours...");
     }
 
     @Test
